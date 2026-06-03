@@ -30,9 +30,7 @@ Then it gets better over time. Every correction ("I'd never say it that way") an
 
 ### 1. Install the Skill
 
-**[Buy Voice Fingerprint →][YOUR PURCHASE LINK HERE]**
-
-After purchase you'll receive `voice-fingerprint.skill`. In Claude, go to **Customize → Skills** and upload the file.
+Download `voice-fingerprint.skill` from this repo. In Claude, go to **Customize → Skills** and upload the file.
 
 ### 2. Start the Interview
 
