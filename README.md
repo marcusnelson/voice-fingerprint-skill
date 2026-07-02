@@ -8,6 +8,10 @@ Voice Fingerprint fixes that. It reads your actual writing, identifies what make
 
 Then it gets better over time. Every correction ("I'd never say it that way") and every approval ("nailed it") feeds back into the spec. Your AI writing gets sharper the more you use it.
 
+**First use is automatic.** Install the skill and open a new conversation — Claude detects that you don't have a Voice Spec yet and immediately launches the learning session without you having to ask. No special command needed.
+
+**It offers itself when you write.** Once your spec is built, Claude recognizes when you're drafting something and asks: "I have your voice fingerprint on file. Want me to write this as you, not as generic Claude?" Say yes and it applies your spec. Say "always" and it stops asking.
+
 ---
 
 ## What It Actually Does
@@ -22,6 +26,10 @@ Then it gets better over time. Every correction ("I'd never say it that way") an
 
 **Builds a Voice Spec.** A structured document with your five non-negotiable signature traits, mechanical rules, audience modes, a tiered banned list, anti-patterns, and example rewrites showing the transformation from generic to *you*. Stored in Claude's memory so every future conversation inherits it.
 
+**Starts itself on first use.** Install the skill and open a new conversation. If you don't have a Voice Spec yet, Claude immediately invites you to start the learning session — no special command needed.
+
+**Offers itself when you write.** Once your spec exists, Claude recognizes when you're drafting something and asks if you want to write as yourself. Say "always" once and it applies your spec silently from then on.
+
 **Learns from corrections.** Say "that doesn't sound like me" and the skill identifies what went wrong, generalizes the pattern, and proposes a spec update. Say "that's perfect" and the skill strengthens whatever rules produced the result. Changes batch up and push to your stored spec when they hit a threshold.
 
 ---
@@ -32,9 +40,11 @@ Then it gets better over time. Every correction ("I'd never say it that way") an
 
 Download `voice-fingerprint.skill` from this repo. In Claude, go to **Customize → Skills** and upload the file.
 
-### 2. Start the Interview
+### 2. Start the Learning Session
 
-Open a new conversation and say:
+Open a new conversation. **You don't need to say anything special** — the skill checks whether you have a Voice Spec, and if you don't, it immediately invites you to start the learning session.
+
+If you'd prefer to trigger it manually, say:
 
 > "Learn my voice. I'm going to upload some writing samples."
 
@@ -56,7 +66,7 @@ Claude generates a Voice Spec and asks you to review it. Once you approve, it sa
 
 ### 6. Write
 
-From now on, Claude uses your spec as a constraint set on writing tasks. Ask it to draft an email, write a blog post, or punch up a pitch — it writes as you, not as a helpful AI assistant.
+From now on, when you ask Claude to draft anything, it'll ask: "I have your voice fingerprint on file. Want me to write this as you?" Say yes to apply your spec. If you'd rather skip the ask and always use your voice, say "always use my voice fingerprint" — Claude will apply it silently from that point on.
 
 ### 7. Correct and Improve
 
@@ -143,6 +153,9 @@ The spec supports multiple Audience Modes. The interview asks about this specifi
 **Can I see what's stored in memory?**
 Yes. Ask Claude "what do you remember about my voice?" and it'll show you the stored spec.
 
+**Can I skip the "use your voice fingerprint?" offer?**
+Yes. Say "always use my voice fingerprint" once and Claude will apply your spec silently on every writing task without asking. Say "stop using my voice fingerprint" to turn it off.
+
 **Can I delete the spec?**
 Yes. Go to Settings → Memory and remove the Voice Spec entry, or ask Claude to forget it.
 
@@ -160,4 +173,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
-Built by [Marcus Nelson](https://gofullnelson.com).
+Built by [Marcus Nelson](https://gofullnelson.com) — [AI for Main Street](https://aiformainstreet.com).

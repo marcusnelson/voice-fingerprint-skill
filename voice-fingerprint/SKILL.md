@@ -9,10 +9,11 @@ description: >
   Trigger on: "learn my voice," "analyze my writing style," "voice profile,"
   "write like me," "match my tone," "voice fingerprint," "that doesn't sound like me,"
   "update my voice spec," "capture my style," or when writing samples are uploaded
-  for voice learning. Also triggers when the user says Claude's writing doesn't match
-  their voice (Learning Loop). Use for updating, refining, or extending an existing
-  spec. Do NOT use for general copywriting, ghostwriting without samples, or style
-  guides not derived from the user's own writing.
+  for voice learning. Also triggers when the user is about to write something and
+  a Voice Spec exists in memory — offer to apply it. Also triggers when the user
+  says Claude's writing doesn't match their voice (Learning Loop). Use for updating,
+  refining, or extending an existing spec. Do NOT use for general copywriting,
+  ghostwriting without samples, or style guides not derived from the user's own writing.
 ---
 
 # Voice Fingerprint
@@ -35,6 +36,69 @@ The skill operates in four phases:
 
 The output is NOT a vague "tone guide." It's a concrete, example-rich constraint
 document that another instance of Claude can read and apply without guessing.
+
+---
+
+## First-Use Detection
+
+**Before doing anything else**, check whether this user already has a Voice Spec.
+
+Call `memory_user_edits` with `command: "view"` and scan for any line containing
+"VOICE SPEC". (See Memory Storage Protocol in Phase 3 for the stored format.)
+
+**If no Voice Spec is found:**
+This is a first-time user. Do NOT wait for them to ask. Launch the learning session
+immediately with this greeting:
+
+> "You don't have a Voice Spec yet — let me fix that. A Voice Spec is a structured
+> document that captures exactly how you write: your sentence rhythms, vocabulary,
+> what you avoid, and your rhetorical moves. Once built, I'll use it on every writing
+> task so the output sounds like *you*, not like a helpful AI.
+>
+> To get started, I need 3-8 samples of your writing. The more different they are —
+> an email, a blog post, a pitch, a memo — the more accurately I can map your range.
+>
+> Paste your first sample below, or upload files if you have them. I'll analyze each
+> one as you add them and ask follow-up questions after I've seen the full set."
+
+Then proceed directly to Phase 1.
+
+**If a Voice Spec is found:**
+The user already has a spec. Proceed based on what they're asking:
+- If they said "learn my voice" / "capture my style" / "update my voice spec" →
+  go to Phase 1 (new spec) or Phase 4 Learning Loop (spec update)
+- If they said "write [something]" or are drafting content → go to Proactive Offer
+- If they're providing writing samples → go to Phase 1 Analysis
+
+---
+
+## Proactive Offer (Writing Detection)
+
+When the user makes a request that involves writing something — an email, a post, a
+bio, a pitch, a document, a message — AND a Voice Spec already exists in memory,
+pause before writing and ask:
+
+> "I have your voice fingerprint on file. Want me to write this as you, not as
+> generic Claude?"
+
+Keep it short. One sentence with a yes/no implicit. If they say yes (or "obviously"
+or "always" or anything affirmative), apply the full spec before drafting. If they
+say no or ignore it, write normally.
+
+**When to offer:**
+- The request uses words like "write," "draft," "compose," "send," "reply," "post,"
+  "caption," "pitch," "respond," or any other content-creation verb
+- The request is for a complete piece of writing, not a factual answer or analysis
+
+**When NOT to offer:**
+- The request is a question, a research task, a code task, or analysis
+- The user already said "use my voice" or "write as me" (they've already answered)
+- You've already offered in this conversation and they said no
+
+**After repeated affirmatives:** If the user says "yes" to the offer 3+ times in a
+row across conversations (or once says "always use my voice"), add a note to their
+Voice Spec memory entry: `AUTO-APPLY: yes`. From then on, apply the spec silently
+without asking. They can turn it off with "don't use my voice fingerprint."
 
 ---
 
@@ -210,7 +274,7 @@ Combine the analysis and interview into a structured Voice Spec. The spec must b
 Use this structure. Adapt section depth based on what the analysis revealed.
 
 ```markdown
-# Voice Spec: [User's Name]
+# Voice Spec: [User's Name or "Me"]
 
 ## Identity Line
 [One sentence that captures the voice. Written AS the user, not about them.]
@@ -288,6 +352,9 @@ in a draft, check the whole family.]
 ## Example Rewrites
 [Take 2-3 generic sentences and rewrite them in this voice, showing the transformation]
 
+## Settings
+- AUTO-APPLY: [yes/no — whether to silently apply the spec on all writing tasks]
+
 ## Version History
 - v1.0 — [date] — Initial spec from [N] writing samples
 ```
@@ -321,6 +388,7 @@ Use this compact format — flat, scannable, no markdown rendering needed:
 ```
 VOICE SPEC v[N] — [User's Name] — [date]
 IDENTITY: [one-sentence identity line]
+AUTO-APPLY: [yes/no]
 SIGNATURE TRAITS: 1) [trait] 2) [trait] 3) [trait] 4) [trait] 5) [trait]
 STRUCTURE: sentences [range] words, paragraphs [tendency], opens with [pattern], closes with [pattern]
 REGISTER: [formality position], [Anglo-Saxon/Latinate lean], [jargon handling]
@@ -343,7 +411,8 @@ This format typically runs 800-2,000 characters. Well within the 100K limit per 
 
 **Step 4: Confirm to the user.** Tell them the spec is stored and will apply to all
 future conversations. Remind them they can say "update my voice spec" or "that
-doesn't sound like me" to trigger the Learning Loop.
+doesn't sound like me" to trigger the Learning Loop. Tell them they can say
+"always use my voice" to skip the per-task offer going forward.
 
 ### Memory Revision Protocol
 
@@ -364,12 +433,14 @@ re-store it. Don't assume it's there without checking.
 
 When the Voice Spec exists and the user requests writing, Claude should:
 
-1. Read the spec before writing
-2. Apply the Five Signature Traits as primary constraints
-3. Use the Banned List as a hard filter on output
-4. Match the appropriate Audience Mode if specified
-5. Introduce variance per the Controlled Variance section
-6. After drafting, self-check against Anti-Patterns
+1. Check the AUTO-APPLY flag. If `yes`, apply silently. If `no` or absent, use the
+   Proactive Offer above before writing.
+2. Read the full spec before writing
+3. Apply the Five Signature Traits as primary constraints
+4. Use the Banned List as a hard filter on output
+5. Match the appropriate Audience Mode if specified
+6. Introduce variance per the Controlled Variance section
+7. After drafting, self-check against Anti-Patterns
 
 ---
 
@@ -393,6 +464,10 @@ voice drift (unintentional). Build the spec around whichever they confirm.
 **Updating an existing spec**: When the user comes back with new samples or changed
 preferences, don't rebuild from scratch. Diff against the existing spec, show what
 changed, and update surgically.
+
+**User declines the Proactive Offer repeatedly**: After 3+ "no" responses to the
+offer, stop asking and note in the spec: `AUTO-APPLY: off — user prefers manual
+activation`. They can re-enable it by saying "use my voice fingerprint."
 
 ---
 
@@ -451,6 +526,7 @@ The Voice Spec carries a version number and changelog:
 - v1.1 — [date] — Added "synergy" family to Hard Bans (user correction)
 - v1.2 — [date] — Tightened sentence length to 8-15 words default (3 corrections)
 - v1.3 — [date] — Promoted "pivot structure" to Signature Trait #2 (4 approvals)
+- v1.4 — [date] — Set AUTO-APPLY: yes (user preference)
 ```
 
 ### When to Trigger a Revision
