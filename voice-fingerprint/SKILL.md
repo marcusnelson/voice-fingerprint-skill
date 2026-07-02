@@ -1,19 +1,15 @@
 ---
 name: voice-fingerprint
 description: >
-  Analyze writing samples to extract a user's unique voice — sentence structure,
-  vocabulary, rhetorical habits, humor, punctuation, avoidance patterns — then
-  produce a Voice Spec stored to memory that Claude applies on all future writing.
-  Includes negative-space analysis (what the user conspicuously avoids) and a
-  learning loop that captures corrections/approvals to tighten the spec over time.
-  Trigger on: "learn my voice," "analyze my writing style," "voice profile,"
-  "write like me," "match my tone," "voice fingerprint," "that doesn't sound like me,"
-  "update my voice spec," "capture my style," or when writing samples are uploaded
-  for voice learning. Also triggers when the user is about to write something and
-  a Voice Spec exists in memory — offer to apply it. Also triggers when the user
-  says Claude's writing doesn't match their voice (Learning Loop). Use for updating,
-  refining, or extending an existing spec. Do NOT use for general copywriting,
-  ghostwriting without samples, or style guides not derived from the user's own writing.
+  Analyze writing samples to extract a user's unique voice and produce a Voice Spec
+  stored to memory that Claude applies on all future writing. On first use, immediately
+  launches the learning session. When a spec exists and the user is writing something,
+  offers to apply it. Includes negative-space analysis (what the user conspicuously
+  avoids) and a learning loop that captures corrections/approvals to tighten the spec.
+  Trigger on: "learn my voice," "write like me," "match my tone," "voice fingerprint,"
+  "capture my style," "that doesn't sound like me," "update my voice spec," or when
+  writing samples are uploaded. Do NOT use for ghostwriting without samples or style
+  guides not derived from the user's own writing.
 ---
 
 # Voice Fingerprint
